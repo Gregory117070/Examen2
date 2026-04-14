@@ -1,0 +1,855 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Interactivo - Histología Oral | Prof. Jorge Ñañez</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a0033;
+            --secondary: #2d0052;
+            --accent: #e91e8c;
+            --accent-light: #ff6bb6;
+            --neon-purple: #c700ff;
+            --neon-pink: #ff00ff;
+            --success: #00ff88;
+            --error: #ff3366;
+            --warning: #ffaa00;
+            --text: #f0f0f0;
+            --text-muted: #a0a0a0;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 0;
+            background-attachment: fixed;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(199, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(233, 30, 140, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: rgba(45, 0, 82, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 20px rgba(233, 30, 140, 0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .progress-bar {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--neon-purple), var(--accent));
+            height: 100%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .score {
+            font-size: 12px;
+            color: var(--success);
+            font-weight: bold;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .quiz-container {
+            flex: 1;
+            background: rgba(45, 0, 82, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 14px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 20px rgba(233, 30, 140, 0.3);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .question-number {
+            background: var(--neon-purple);
+            color: var(--primary);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-light);
+            line-height: 1.3;
+            flex: 1;
+        }
+
+        .tip-btn {
+            background: rgba(199, 0, 255, 0.3);
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .tip-btn:active {
+            background: var(--neon-purple);
+            color: var(--primary);
+        }
+
+        .tip-box {
+            background: rgba(199, 0, 255, 0.15);
+            border-left: 3px solid var(--neon-purple);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text);
+            display: none;
+        }
+
+        .tip-box.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .option {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--neon-purple);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:active {
+            background: rgba(199, 0, 255, 0.3);
+            transform: scale(0.98);
+        }
+
+        .option.correct {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .option.incorrect {
+            background: rgba(255, 51, 102, 0.2);
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .option.selected {
+            background: rgba(199, 0, 255, 0.3);
+            border-color: var(--neon-pink);
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: rgba(0, 255, 136, 0.15);
+            border-left: 3px solid var(--success);
+            color: var(--success);
+        }
+
+        .feedback.incorrect {
+            background: rgba(255, 51, 102, 0.15);
+            border-left: 3px solid var(--error);
+            color: var(--error);
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--neon-purple), var(--accent));
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(199, 0, 255, 0.4);
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 10px rgba(199, 0, 255, 0.6);
+        }
+
+        .results-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: rgba(45, 0, 82, 0.8);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(233, 30, 140, 0.4);
+        }
+
+        .results-container.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .results-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--accent-light);
+            margin: 20px 0;
+            text-shadow: 0 0 20px var(--accent);
+        }
+
+        .results-message {
+            font-size: 18px;
+            color: var(--text);
+            margin: 15px 0;
+        }
+
+        .results-details {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, var(--success), #00cc66);
+            color: var(--primary);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .restart-btn:active {
+            transform: scale(0.98);
+        }
+
+        .tutor-panel {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            width: 280px;
+            max-height: 400px;
+            background: rgba(45, 0, 82, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--neon-pink);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 8px 30px rgba(255, 0, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .tutor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--neon-pink);
+        }
+
+        .tutor-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .tutor-minimize {
+            background: transparent;
+            border: none;
+            color: var(--neon-pink);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 5px;
+        }
+
+        .tutor-content {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .tutor-content.hidden {
+            display: none;
+        }
+
+        .tutor-input {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tutor-input input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--neon-purple);
+            color: var(--text);
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .tutor-input input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .tutor-input button {
+            background: var(--neon-purple);
+            color: var(--primary);
+            border: none;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .tutor-input button:active {
+            transform: scale(0.95);
+        }
+
+        .speech-btn {
+            background: transparent;
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .speech-btn:active {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .speech-btn.playing {
+            background: rgba(0, 255, 136, 0.3);
+            border-color: var(--accent);
+        }
+
+        /* Scrollbar personalizado */
+        .quiz-container::-webkit-scrollbar,
+        .tutor-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .quiz-container::-webkit-scrollbar-track,
+        .tutor-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        .quiz-container::-webkit-scrollbar-thumb,
+        .tutor-content::-webkit-scrollbar-thumb {
+            background: var(--neon-purple);
+            border-radius: 3px;
+        }
+
+        .quiz-container::-webkit-scrollbar-thumb:hover,
+        .tutor-content::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 8px;
+            }
+
+            .tutor-panel {
+                width: calc(100% - 16px);
+                max-height: 250px;
+                bottom: 8px;
+                right: 8px;
+            }
+
+            .question-title {
+                font-size: 15px;
+            }
+
+            .results-score {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">📚 Histología Oral</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="score" id="scoreDisplay">0/7</div>
+            </div>
+        </header>
+
+        <div class="quiz-container">
+            <div id="quizContent">
+                <!-- Preguntas se inyectarán aquí -->
+            </div>
+            <div class="results-container" id="resultsContainer">
+                <h2 style="color: var(--accent-light);">¡Examen Completado!</h2>
+                <div class="results-score" id="finalScore">0%</div>
+                <div class="results-message" id="resultMessage"></div>
+                <div class="results-details" id="resultDetails"></div>
+                <button class="restart-btn" onclick="restartQuiz()">🔄 Reiniciar Examen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel del Tutor Prof. Jorge Ñañez -->
+    <div class="tutor-panel">
+        <div class="tutor-header">
+            <div class="tutor-title">🧠 Prof. Jorge Ñañez</div>
+            <button class="tutor-minimize" id="tutorMinimize">−</button>
+        </div>
+        <div class="tutor-content" id="tutorContent">
+            <p>¡Hola! Soy tu asistente de estudio. Pregúntame cualquier cosa sobre histología oral y te ayudaré a aclarar conceptos. 💡</p>
+        </div>
+        <div class="tutor-input">
+            <input type="text" id="tutorQuestion" placeholder="Pregunta al Prof..." maxlength="80">
+            <button id="tutorAsk">📤</button>
+        </div>
+        <button class="speech-btn" id="speechBtn">🔊 Leer pregunta</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Cuál es la característica principal que distingue la ENCÍA LIBRE de la encía adherida?",
+                options: [
+                    "Tiene dos vertientes (interna y externa)",
+                    "Está separada de la mucosa alveolar por la línea mucogingival",
+                    "Contiene gránulos premelanosomas",
+                    "Presenta abundantes papilas dérmicas"
+                ],
+                correct: 1,
+                tip: "La línea mucogingival (LMG) es la estructura clave que separa la encía de la mucosa.",
+                explanation: "La encía libre se delimita del resto por la línea mucogingival, que separa la encía adherida de la mucosa alveolar."
+            },
+            {
+                question: "¿Cuál es el epitelio característico de la ENCÍA ADHERIDA?",
+                options: [
+                    "Plano estratificado no queratinizado",
+                    "Plano estratificado queratinizado (paraqueratinizado con profundos mamelones)",
+                    "Cilíndrico simple estratificado",
+                    "Pseudoestratificado columnar"
+                ],
+                correct: 1,
+                tip: "Recuerda: 'ADHERIDA' = queratinizada (dura), 'LIBRE' = no queratinizada (blanda)",
+                explanation: "La encía adherida tiene un epitelio plano estratificado paraqueratinizado con mamelones profundos, lo que le da su aspecto de piel de naranja."
+            },
+            {
+                question: "¿Qué tipo de papilas tiene la PAPILA FILIFORME de la lengua?",
+                options: [
+                    "Forma de hongo con colágeno y lámina propia abundante",
+                    "Filiformes, ausentes en la superficie",
+                    "Grandes, rodeadas por surco con glandulas von Ebner",
+                    "'V' lingual en el tercio posterior"
+                ],
+                correct: 1,
+                tip: "Las papilas filiformes son las más numerosas pero NO contienen papilas gustativas.",
+                explanation: "Las papilas filiformes son cónicas, conificadas, con aspecto ateriopelado y paraqueratinizadas. Son ausentes en características (no tienen papilas gustativas)."
+            },
+            {
+                question: "¿Cuál es la función principal de las PAPILAS CALICIFORMES?",
+                options: [
+                    "Mecanorreceptores para textura",
+                    "Contienen glándulas de von Ebner asociadas para salivación gustativa",
+                    "Producen queratina",
+                    "Protegen contra patógenos"
+                ],
+                correct: 1,
+                tip: "Caliciforme = como un cáliz. Tienen glándulas salivales especiales debajo.",
+                explanation: "Las papilas caliciformes tienen glandulas de von Ebner asociadas que secretan saliva durante la degustación. Son grandes y rodeadas por surco."
+            },
+            {
+                question: "¿Cuál glándula salival MAYOR produce principalmente SALIVA SEROSA?",
+                options: [
+                    "Glándula Parótida",
+                    "Glándula Submaxilar",
+                    "Glándula Sublingual",
+                    "Glándulas Tubáricas"
+                ],
+                correct: 0,
+                tip: "Parótida = Proteica (serosa), Submaxilar = Mixta, Sublingual = Mucosa",
+                explanation: "La glándula parótida produce saliva serosa fluida (proteica). Tiene conductillos largos e intercalares bien desarrollados."
+            },
+            {
+                question: "¿Qué característica distingue el ACINO MUCOSO del ACINO SEROSO?",
+                options: [
+                    "Ambos tienen luz central muy pequeña",
+                    "El mucoso es grande y tubular; el seroso es pequeño y redondeado",
+                    "El seroso produce moco; el mucoso produce proteína",
+                    "Ninguna diferencia significativa"
+                ],
+                correct: 1,
+                tip: "Mucoso = grande (produce moco), Seroso = pequeño (produce proteína).",
+                explanation: "El acino mucoso es grande y tubular u ovalado con luz central grande y amplia. El acino seroso es pequeño y redondeado con luz muy pequeña."
+            },
+            {
+                question: "¿En qué estadío de la ODONTOGÉNESIS comienza la formación del epitelio interno?",
+                options: [
+                    "Estadío de brote o yema",
+                    "Estadío de casquete",
+                    "Estadío de campana inicial (14 y 18 semanas de vida intrauterina)",
+                    "Estadío de campana avanzada"
+                ],
+                correct: 2,
+                tip: "El estadío de campana es cuando se forma el órgano del esmalte definitivo.",
+                explanation: "En el estadío de campana inicial (entre semanas 14-18) se forma el epitelio interno del órgano del esmalte, que dará origen a los ameloblastos."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function initQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            updateScore();
+            showQuestion();
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `${score}/${questions.length}`;
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function showQuestion() {
+            answered = false;
+            const question = questions[currentQuestion];
+            const quizContent = document.getElementById('quizContent');
+            
+            let optionsHtml = '';
+            question.options.forEach((option, index) => {
+                optionsHtml += `<div class="option" onclick="selectOption(${index})" data-index="${index}">${option}</div>`;
+            });
+
+            quizContent.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">Pregunta ${currentQuestion + 1}/${questions.length}</div>
+                    <div class="question-title">${question.question}</div>
+                    <button class="tip-btn" onclick="toggleTip()">💡 Pista</button>
+                </div>
+                <div class="tip-box" id="tipBox">
+                    <strong>💡 Pista:</strong> ${question.tip}
+                </div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente Pregunta →</button>
+            `;
+
+            updateScore();
+        }
+
+        function toggleTip() {
+            const tipBox = document.getElementById('tipBox');
+            tipBox.classList.toggle('active');
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+            
+            answered = true;
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Deshabilitar todas las opciones
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            // Marcar la seleccionada
+            options[index].classList.add('selected');
+
+            if (index === question.correct) {
+                options[index].classList.add('correct');
+                feedback.className = 'feedback correct show';
+                feedback.innerHTML = `<strong>✅ ¡Correcto!</strong><br>${question.explanation}`;
+                score++;
+            } else {
+                options[index].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedback.className = 'feedback incorrect show';
+                feedback.innerHTML = `<strong>❌ Incorrecto</strong><br>${question.explanation}`;
+            }
+
+            updateScore();
+            nextBtn.classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.classList.add('show');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScore').textContent = `${percentage}%`;
+            
+            let message = '';
+            let details = '';
+            
+            if (percentage >= 90) {
+                message = '🎉 ¡Excelente trabajo!';
+                details = 'Dominas la histología oral como un experto. ¡Sigue así!';
+            } else if (percentage >= 70) {
+                message = '👍 ¡Muy bien!';
+                details = 'Tienes buenos conocimientos, pero aún puedes mejorar algunos conceptos.';
+            } else if (percentage >= 50) {
+                message = '💪 ¡Vas por buen camino!';
+                details = 'Necesitas repasar más, pero estás progresando.';
+            } else {
+                message = '📚 ¡Sigue estudiando!';
+                details = 'Te recomiendo revisar los conceptos básicos de histología oral.';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultDetails').textContent = `${details}\n\nAcertaste ${score} de ${questions.length} preguntas.`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('resultsContainer').classList.remove('show');
+            initQuiz();
+        }
+
+        // Tutor functionality
+        document.getElementById('tutorMinimize').addEventListener('click', function() {
+            const content = document.getElementById('tutorContent');
+            const input = document.querySelector('.tutor-input');
+            const speech = document.getElementById('speechBtn');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                input.style.display = 'flex';
+                speech.style.display = 'block';
+                this.textContent = '−';
+            } else {
+                content.classList.add('hidden');
+                input.style.display = 'none';
+                speech.style.display = 'none';
+                this.textContent = '+';
+            }
+        });
+
+        document.getElementById('tutorAsk').addEventListener('click', function() {
+            const input = document.getElementById('tutorQuestion');
+            const content = document.getElementById('tutorContent');
+            const question = input.value.trim();
+            
+            if (question) {
+                content.innerHTML += `<p><strong>Tú:</strong> ${question}</p>`;
+                
+                // Respuestas simples del tutor
+                let response = "Esa es una excelente pregunta sobre histología oral. ";
+                
+                const lowerQ = question.toLowerCase();
+                if (lowerQ.includes('encia') || lowerQ.includes('gingival')) {
+                    response += "Recuerda que la encía libre está separada por la línea mucogingival y no es queratinizada, mientras que la adherida sí lo es.";
+                } else if (lowerQ.includes('papila') || lowerQ.includes('lengua')) {
+                    response += "Las papilas filiformes son las más numerosas y no tienen papilas gustativas. Las caliciformes son las más grandes y tienen glándulas de von Ebner.";
+                } else if (lowerQ.includes('glándula') || lowerQ.includes('salival')) {
+                    response += "Parótida = serosa, Submaxilar = mixta, Sublingual = mucosa. Recuerda que la parótida es la única puramente serosa.";
+                } else if (lowerQ.includes('acino')) {
+                    response += "Acino mucoso = grande y tubular (produce moco). Acino seroso = pequeño y redondeado (produce proteína).";
+                } else if (lowerQ.includes('odon') || lowerQ.includes('diente')) {
+                    response += "La odontogénesis tiene varios estadíos: yema, casquete, campana inicial y campana avanzada. El epitelio interno se forma en el estadío de campana inicial.";
+                } else {
+                    response += "Te sugiero revisar los conceptos de encías, papilas linguales, glándulas salivales y odontogénesis. ¡Estoy aquí para ayudarte!";
+                }
+                
+                setTimeout(() => {
+                    content.innerHTML += `<p><strong>Prof. Ñañez:</strong> ${response}</p>`;
+                    content.scrollTop = content.scrollHeight;
+                }, 500);
+                
+                input.value = '';
+            }
+        });
+
+        document.getElementById('tutorQuestion').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('tutorAsk').click();
+            }
+        });
+
+        // Speech synthesis
+        document.getElementById('speechBtn').addEventListener('click', function() {
+            if ('speechSynthesis' in window) {
+                const question = questions[currentQuestion];
+                const text = `${question.question}. Opciones: ${question.options.join('. ')}`;
+                
+                if (this.classList.contains('playing')) {
+                    window.speechSynthesis.cancel();
+                    this.classList.remove('playing');
+                    this.textContent = '🔊 Leer pregunta';
+                } else {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'es-ES';
+                    utterance.rate = 0.9;
+                    
+                    utterance.onend = () => {
+                        this.classList.remove('playing');
+                        this.textContent = '🔊 Leer pregunta';
+                    };
+                    
+                    window.speechSynthesis.speak(utterance);
+                    this.classList.add('playing');
+                    this.textContent = '⏹️ Detener';
+                }
+            } else {
+                alert('Tu navegador no soporta síntesis de voz');
+            }
+        });
+
+        // Inicializar el quiz al cargar
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
